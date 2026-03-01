@@ -1,0 +1,238 @@
+<html>
+<head>
+    <title>Hospital Appointment System</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: red;   /* Changed from #f4f6f9 to red */
+    text-align: center;
+    margin: 0;
+}
+
+        h1 {
+            background: #2c7be5;
+            color: white;
+            padding: 15px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .nav-btn {
+            background: #2c7be5;
+        }
+
+        .delete-btn {
+            background: red;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🏥 Hospital Appointment Booking System</h1>
+
+<button class="nav-btn" onclick="showPatient()">Patient Module</button>
+<button class="nav-btn" onclick="showAdmin()">Admin Module</button>
+
+<!-- Patient Module -->
+<div class="container" id="patientModule">
+    <h2>Book Appointment</h2>
+
+    <input type="text" id="name" placeholder="Enter Patient Name">
+
+    <select id="doctor">
+<option value="">Select Doctor</option>
+
+<option value="Dr. Smith - MBBS, MD Cardiology">
+Dr. Smith - MBBS, MD (Cardiology)
+</option>
+
+<option value="Dr. John - MBBS, MD Neurology">
+Dr. John - MBBS, MD (Neurology)
+</option>
+
+<option value="Dr. Sarah - MBBS, MS Orthopedics">
+Dr. Sarah - MBBS, MS (Orthopedics)
+</option>
+
+<option value="Dr. Kumar - MBBS, MD Pediatrics">
+Dr. Kumar - MBBS, MD (Pediatrics)
+</option>
+
+<option value="Dr. Priya - MBBS, MD Dermatology">
+Dr. Priya - MBBS, MD (Dermatology)
+</option>
+
+<option value="Dr. Ravi - MBBS, MS General Surgery">
+Dr. Ravi - MBBS, MS (General Surgery)
+</option>
+
+<option value="Dr. Anjali - MBBS, MD Gynecology">
+Dr. Anjali - MBBS, MD (Gynecology)
+</option>
+
+<option value="Dr. Arjun - MBBS, MD Psychiatry">
+Dr. Arjun - MBBS, MD (Psychiatry)
+</option>
+
+<option value="Dr. Meena - MBBS, MD Ophthalmology">
+Dr. Meena - MBBS, MD (Eye Specialist)
+</option>
+
+<option value="Dr. Suresh - MBBS, BDS Dentistry">
+Dr. Suresh - BDS (Dentist)
+</option>
+
+<option value="Dr. Karthik - MBBS, MD ENT">
+Dr. Karthik - MBBS, MD (ENT Specialist)
+</option>
+
+<option value="Dr. Divya - MBBS, MD Radiology">
+Dr. Divya - MBBS, MD (Radiologist)
+</option>
+
+</select>
+
+    <input type="date" id="date">
+    <input type="time" id="time">
+
+    <button onclick="bookAppointment()">Book Appointment</button>
+
+    <p id="message"></p>
+</div>
+
+<!-- Admin Module -->
+<div class="container hidden" id="adminModule">
+    <h2>All Appointments</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="appointmentList">
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function showPatient() {
+        document.getElementById("patientModule").classList.remove("hidden");
+        document.getElementById("adminModule").classList.add("hidden");
+    }
+
+    function showAdmin() {
+        document.getElementById("patientModule").classList.add("hidden");
+        document.getElementById("adminModule").classList.remove("hidden");
+        displayAppointments();
+    }
+
+    function bookAppointment() {
+        let name = document.getElementById("name").value;
+        let doctor = document.getElementById("doctor").value;
+        let date = document.getElementById("date").value;
+        let time = document.getElementById("time").value;
+
+        if (name === "" || doctor === "" || date === "" || time === "") {
+            document.getElementById("message").innerText = "Please fill all fields!";
+            return;
+        }
+
+        let appointment = {
+            name: name,
+            doctor: doctor,
+            date: date,
+            time: time
+        };
+
+        let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+        appointments.push(appointment);
+        localStorage.setItem("appointments", JSON.stringify(appointments));
+
+        document.getElementById("message").innerText = "Appointment Booked Successfully!";
+
+        document.getElementById("name").value = "";
+        document.getElementById("doctor").value = "";
+        document.getElementById("date").value = "";
+        document.getElementById("time").value = "";
+    }
+
+    function displayAppointments() {
+        let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+        let table = document.getElementById("appointmentList");
+
+        table.innerHTML = "";
+
+        appointments.forEach((appt, index) => {
+            let row = `
+                <tr>
+                    <td>${appt.name}</td>
+                    <td>${appt.doctor}</td>
+                    <td>${appt.date}</td>
+                    <td>${appt.time}</td>
+                    <td><button class="delete-btn" onclick="deleteAppointment(${index})">Delete</button></td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+    }
+
+    function deleteAppointment(index) {
+        let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+        appointments.splice(index, 1);
+        localStorage.setItem("appointments", JSON.stringify(appointments));
+        displayAppointments();
+    }
+</script>
+
+</body>
+</html>
